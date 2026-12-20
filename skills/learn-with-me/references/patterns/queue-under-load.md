@@ -5,9 +5,17 @@ arrivals outpace workers.
 
 ## Metaphors
 
-- A line at a ticket counter with one clerk.
-- A conveyor belt feeding one packer.
-- Rain into a bucket with a small drain: the water level is the backlog.
+Draw it literally first: requests flow from `users` through `lb` into
+`queue`, `worker` takes them one at a time, and the bubble on `queue` shows the
+depth. Most lessons need no metaphor.
+
+If the lesson uses one, keep it for the whole lesson and map each object to an
+actor:
+
+- A line at a ticket counter: the people are requests, the line is `queue`,
+  the clerk is `worker`.
+- Rain into a bucket with a small drain: the rain is `users`, the bucket is
+  `queue`, the drain is `worker`, and the water level is the depth.
 
 ## Roles
 
@@ -53,15 +61,20 @@ timeline:
   - when: { rps: ">60" }
     then:
       - state: { node: worker, to: queued }
+      - bubble: { on: worker, text: "Over capacity: 60/s" }
       - glow: { on: queue }
     else:
       - state: { node: worker, to: busy }
+      - bubble: { on: worker, text: "Keeping up" }
 narration:
   - at: 1
     text: Each tick adds one request at the rate the slider sets.
   - at: 3
-    text: Above the worker's capacity, the buffer grows instead of the throughput.
+    text: The worker takes one request at a time; the slider decides if it keeps up.
 ```
+
+The text for each branch is a `bubble` inside that branch, so the narration at
+3 is true on both branches.
 
 ## What the reader controls
 
@@ -69,6 +82,9 @@ narration:
 - **Slider:** sets the arrival rate. At or below 60 the worker keeps up; above
   60 it turns queued and the queue bubble grows.
 - No toggle: the point is volume, not a branch.
+- **Failure to cause:** the default rate (10) keeps up. The reader raises the
+  slider past 60 and watches the depth grow. Start the step with the working
+  default.
 
 ## Suggested challenge
 

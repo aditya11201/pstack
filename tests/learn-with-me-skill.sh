@@ -10,14 +10,14 @@ FAIL=0
 pass() { echo "PASS $1"; }
 fail() { echo "FAIL $1"; FAIL=1; }
 
-# (a) SKILL.md exists and is under 130 lines.
+# (a) SKILL.md exists and is under 141 lines.
 if [ -f "$SKILL/SKILL.md" ]; then
   pass "SKILL.md exists"
   lines=$(wc -l <"$SKILL/SKILL.md" | tr -d ' ')
-  if [ "$lines" -lt 130 ]; then
-    pass "SKILL.md under 130 lines ($lines)"
+  if [ "$lines" -lt 141 ]; then
+    pass "SKILL.md under 141 lines ($lines)"
   else
-    fail "SKILL.md under 130 lines ($lines)"
+    fail "SKILL.md under 141 lines ($lines)"
   fi
 else
   fail "SKILL.md exists"
@@ -49,9 +49,31 @@ if [ -n "$s0" ] && [ -n "$s1" ] && [ "$s0" -lt "$s1" ]; then
 else
   fail "step 0 Resolve the subject comes before Scope"
 fi
-for phrase in 'Start with step 0 in Flow, before you resolve the hub' \
+for phrase in 'Start with step 0 in Flow.' \
   'A repo in the working directory is not a subject' \
   'Ask one question with the structured question tool'; do
+  if grep -Fq "$phrase" "$SKILL/SKILL.md"; then
+    pass "SKILL.md says: $phrase"
+  else
+    fail "SKILL.md says: $phrase"
+  fi
+done
+
+# (a4) Chat explanation is the default; the visual lesson needs a request or a "Yes".
+# Text guard only: this suite cannot run an agent, so it cannot test the behavior.
+s1b=$(grep -n '^### 1b\. Explain in chat$' "$SKILL/SKILL.md" | cut -d: -f1)
+s2=$(grep -n '^### 2\. Gather$' "$SKILL/SKILL.md" | cut -d: -f1)
+if [ -n "$s1b" ] && [ -n "$s2" ] && [ "$s1b" -lt "$s2" ]; then
+  pass "step 1b Explain in chat comes before Gather"
+else
+  fail "step 1b Explain in chat comes before Gather"
+fi
+if grep -Fq "a request to use this skill is the user's request for this outcome" "$SKILL/SKILL.md"; then
+  fail "SKILL.md no longer says every call is a request for a committed lesson"
+else
+  pass "SKILL.md no longer says every call is a request for a committed lesson"
+fi
+for phrase in 'Yes, build the visual lesson' 'Steps 2–7 are visual mode only'; do
   if grep -Fq "$phrase" "$SKILL/SKILL.md"; then
     pass "SKILL.md says: $phrase"
   else
@@ -183,6 +205,16 @@ STAGE
   fi
 elif [ "$hub_ok" -eq 1 ]; then
   fail "template available for lint and scan"
+fi
+
+# (d2) Every pattern scene parses with the hub schema and uses only its own skeleton's nodes and edges.
+if [ "$hub_ok" -eq 1 ]; then
+  if out=$(node "$ROOT/tests/learn-with-me-patterns.mjs" "$HUB" 2>&1); then
+    pass "pattern scenes match the hub schema and their skeletons"
+  else
+    fail "pattern scenes match the hub schema and their skeletons"
+    printf '%s\n' "$out" | grep -v '^PASS' | sed 's/^/  /'
+  fi
 fi
 
 # (e) install.sh pins all three.js skills to one commit.

@@ -27,8 +27,8 @@ Two profiles ship with the hub:
 - **One name per concept.** Pick the name the code uses, or a plain equivalent,
   and use it in the prose, the diagram, the Details list, and the scenes. Never
   alternate synonyms for variety.
-- **Concrete before abstract.** Start with a single run, request, or event.
-  Generalise after the reader has seen it once.
+- **Concrete before abstract.** Start with a single run, request, or event,
+  with real names and numbers. Generalise after the reader has seen it once.
 - **Define jargon on first use.** If the term stays, add it to the Details list.
 - **Explain the why.** A component's existence is a tradeoff. Name what would go
   wrong without it.
@@ -40,6 +40,36 @@ Two profiles ship with the hub:
 - **Mind the step budget.** Lint rejects a lesson outside its profile's range.
   If the topic needs more, split the lesson or ask the user about switching to
   `engineer`.
+
+## Open and pace the lesson
+
+These rules make a lesson something the reader explores, not a list of facts.
+
+- **Hook before any term.** Open the intro with a task for the reader, a
+  surprising result, or a real number from the system. Reason: the reader needs
+  a reason to care before a definition.
+- **State the real problem with a number.** "The nightly export fails when the
+  queue passes 5,000 jobs." Return to it in the last step. Reason: the lesson
+  ends by solving the problem it opened with.
+- **Show first, name after.** A step shows the behaviour, then names the term.
+  Reason: the name attaches to something the reader has already seen.
+- **Make it work, then break it with one number.** The first scene shows the
+  system working. A later step changes one number, and the system fails. Name
+  that number. Reason: a calm baseline makes the failure easy to see, and the
+  one changed number names the cause.
+- **Same picture, one change.** A later step keeps the previous step's actors
+  and scene, and changes one setting. Say which setting changed. Reason: the
+  reader learns the picture once, so the change is the only new thing.
+- **Small and exact first.** The first scene for an idea has few enough items
+  to follow one by one. Show scale after that. Reason: a reader can check a
+  small case by eye.
+- **Say the reader's doubt, then answer it.** At most once per step, write the
+  doubt a careful reader has as one sentence, and answer it in the next
+  sentence. Write it as plain prose. Reason: the doubt is answered at the
+  moment it appears.
+- **Let the reader cause the failure.** Each lesson has at least one failure
+  that the reader triggers with a toggle or a slider. Reason: a failure the
+  reader causes is remembered; a failure a sentence describes is not.
 
 ## Step shape
 
@@ -69,6 +99,9 @@ service never chooses its own traffic.
 - A list of every field or file. Keep what the topic needs; name what you cut.
 - Metaphors that are never cashed out. If you call it a "mailroom", say which
   component is the mailroom and where the mail goes.
+- A metaphor that the stage cannot show. Each metaphor object must be one actor
+  on the stage, or drop the metaphor and describe the system literally.
+- A new metaphor in each step. Use one picture for the whole lesson.
 - Marketing adjectives and claims the evidence does not support.
 - A recap that introduces new material. The recap restates the scoped takeaways.
 

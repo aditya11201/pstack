@@ -5,9 +5,17 @@ both outcomes from one control.
 
 ## Metaphors
 
-- A desk drawer of recent answers next to the filing cabinet.
-- A fridge shelf in front of the shop: most orders never reach the storeroom.
-- A notepad by the phone with the numbers you call most.
+Draw it literally first: `gateway` asks `cache` first. On a hit, `cache`
+answers, for 40 ms in total. On a miss, the request continues to `database`,
+for 620 ms in total. Most lessons need no metaphor.
+
+If the lesson uses one, keep it for the whole lesson and map each object to an
+actor:
+
+- A desk drawer of recent answers next to the filing cabinet: the person
+  asking is `gateway`, the drawer is `cache`, and the cabinet is `database`.
+- A fridge shelf in front of the shop's storeroom: the cook is `gateway`, the
+  shelf is `cache`, and the storeroom is `database`.
 
 ## Roles
 
@@ -39,7 +47,7 @@ scene, not separate diagrams.
 title: Cache miss versus hit
 controls:
   - trigger: Send request
-  - toggle: { id: cache, label: Cache warm, default: false }
+  - toggle: { id: cache, label: Cache warm, default: true }
   - slider: { id: rps, label: Requests per second, min: 1, max: 50, default: 5 }
 timeline:
   - packet: { from: client, to: gateway, label: request }
@@ -47,8 +55,11 @@ timeline:
   - when: cache
     then:
       - packet: { from: gateway, to: cache, label: lookup, ms: 20 }
+      - bubble: { on: cache, text: "Hit" }
       - packet: { from: cache, to: gateway, label: hit, ms: 20 }
     else:
+      - packet: { from: gateway, to: cache, label: lookup, ms: 20 }
+      - bubble: { on: cache, text: "Miss" }
       - packet: { from: cache, to: database, label: query, ms: 300 }
       - state: { node: database, to: busy }
       - packet: { from: database, to: gateway, label: rows, ms: 300 }
@@ -59,15 +70,22 @@ narration:
   - at: 1
     text: The gateway checks the cache before it asks the database.
   - at: 4
-    text: The toggle selects the branch, so the same request takes a different path.
+    text: The cache answers hit or miss, and that answer decides the path.
 ```
+
+Both branches start with the same lookup, so the reader sees the cause (the
+hit or miss bubble) before the effect. The narration at 4 lands on that bubble
+on either branch.
 
 ## What the reader controls
 
 - **Trigger:** sends one request.
-- **Toggle:** warms the cache, so the request skips the database.
+- **Toggle:** switches the cache between warm and cold. Warm, the request
+  skips the database.
 - **Slider:** raises the request rate and the gateway's load gauge; the latency
   counter shows the cost of a cold cache.
+- **Failure to cause:** the cache starts warm, so the latency counter shows
+  40 ms. The reader turns it cold, as after a restart, and sees 620 ms.
 
 ## Suggested challenge
 

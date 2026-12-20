@@ -5,10 +5,18 @@ should see who issues, carries, and checks it.
 
 ## Metaphors
 
-- A cloakroom ticket: the attendant issues it, and the counter checks it before
-  handing back the coat.
-- A passport check at a border: one authority issues it, another inspects it.
-- A wristband at an event: the door staff check it, not the person who sold it.
+Draw it literally first: `idp` issues a token to `client`, `client` sends it
+with each request, and `api` checks it before it reads `resource`. The token is
+a label on the packet. Most lessons need no metaphor.
+
+If the lesson uses one, keep it for the whole lesson and map each object to an
+actor:
+
+- A cloakroom ticket: the attendant who issues it is `idp`, the guest holding
+  it is `client`, the counter that checks it is `api`, and the coat is
+  `resource`.
+- A wristband at an event: the ticket desk is `idp`, the guest is `client`, and
+  the door staff are `api`. The door checks the band, not the desk.
 
 ## Roles
 
@@ -50,21 +58,24 @@ timeline:
   - packet: { from: client, to: api, label: request + token }
   - when: expired
     then:
+      - bubble: { on: api, text: "Token expired: refuse" }
       - state: { node: api, to: error }
-      - packet: { from: api, to: client, label: 401 }
+      - packet: { from: api, to: client, label: "401" }
       - packet: { from: client, to: idp, label: refresh }
       - packet: { from: idp, to: client, label: new token }
     else:
+      - bubble: { on: api, text: "Token valid: read" }
       - state: { node: api, to: busy }
       - packet: { from: api, to: resource, label: read }
       - packet: { from: resource, to: api, label: data }
-      - packet: { from: api, to: client, label: 200 }
+      - packet: { from: api, to: client, label: "200" }
 narration:
   - at: 1
     text: The client sends the token with the request; the API checks it before reading.
-  - at: 3
-    text: An expired token stops at the API and sends the client back for a new one.
 ```
+
+The bubble on `api` shows what the check found before anything moves, and each
+branch carries its own text.
 
 ## What the reader controls
 
@@ -72,6 +83,8 @@ narration:
 - **Toggle:** expires the token, so the API refuses and the client has to
   refresh before retrying.
 - No slider: the lesson is about a yes/no check, not a rate.
+- **Failure to cause:** the token starts valid, so the reader first sees a
+  normal read. Then the reader expires it and counts the extra hops.
 
 ## Suggested quiz
 

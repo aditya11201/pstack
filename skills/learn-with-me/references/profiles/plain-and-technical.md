@@ -1,7 +1,7 @@
 # Plain and technical
 
-This is the default profile. Every step explains its idea twice: first in
-everyday words, then in technical terms. Both layers are required on every step;
+This is the default profile. Every step explains its idea twice: first as a
+concrete picture in everyday words, then in technical terms. Both layers are required on every step;
 this is not an option. A lay reader can stop after the first layer and still
 follow the story; the second layer makes the same idea precise.
 
@@ -22,14 +22,20 @@ the heading and the `> **Type:**` line, before `> **Key idea:**`.
 ## The plain layer
 
 - Open the step's explanation with it. The `Type` tag may sit above it.
-- Use an everyday picture: a post office, a kitchen, a queue at a counter, a
-  shelf, a relay race.
+- Describe the concrete picture that the stage shows: the actors as things
+  that act (the front door, the waiting line, the worker), what moves, and
+  what waits. Reason: the reader reads this layer while looking at the stage,
+  so the two must match.
+- An everyday analogy is optional. Use one only when each of its objects maps
+  to one actor on the stage, and name that mapping once in the intro: "the
+  line at the counter is the queue". Reason: an analogy that the stage does not
+  show stays a flat sentence.
+- Use one analogy world for the whole lesson. Do not change it between steps.
+  Reason: a new world in each step makes the reader learn a new map each time.
 - Use no jargon. If a term needs a definition, it does not belong here.
 - Say what happens, who does it, and why, in one or two sentences. Keep it true;
   a simple picture is not a licence to say something false.
-- Prefer one analogy world for the whole lesson. Reusing the same post office,
-  kitchen, or queue lets the reader carry one picture from step to step.
-- Say where the analogy stops holding. One sentence is enough: "A real post
+- Say where the picture or the analogy stops holding. One sentence is enough: "A real post
   office has one clerk; the gateway serves thousands of requests at once." Put
   it in the intro, or in the step where the difference matters.
 
@@ -90,5 +96,7 @@ counter admits the order slip and passes it to the back room."
 - Every step has both markers, in order, in one language.
 - The plain layer would make sense to someone who has never opened a terminal.
 - The technical layer names each precise term and ties it to the picture.
-- The same analogy world returns across steps, and the text says where it stops.
+- The plain layer describes what the stage shows in this step.
+- The lesson uses at most one analogy world. Each analogy object maps to one
+  actor, and the text says where the analogy stops.
 - The lesson has 3–8 steps.

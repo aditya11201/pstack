@@ -11,12 +11,18 @@ The machine rules are in `$HUB/profiles/engineer.json`: no required layers, and
 
 - Lead with the precise term and the mechanism: "The gateway validates the JWT,
   then routes by path prefix." No warm-up paragraph.
+- Start each idea from one concrete run with real numbers: requests per
+  second, milliseconds, queue depth, bytes. Reason: a number the reader can
+  check makes the mechanism real.
+- Keep the same scene across steps and change one setting each time. Say which
+  setting changed. Reason: the reader reads only the difference.
 - Keep one idea per step, even when the step is dense. A title with "and" still
   means two steps.
 - Denser steps are fine: three to six sentences, the failure mode, the tradeoff,
   and the number that makes the tradeoff real.
 - An analogy is optional. Use one only where it saves words, and cash it out in
-  the same paragraph. Never add a plain layer to every step out of habit.
+  the same paragraph. Each analogy object must map to one actor on the stage.
+  Never add a plain layer to every step out of habit.
 - If you use an analogy, say where it stops holding.
 - Use exact names, versions, paths, and ownership. Separate observed facts from
   inference as `explaining.md` requires.
