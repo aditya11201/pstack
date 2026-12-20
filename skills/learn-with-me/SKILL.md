@@ -1,13 +1,13 @@
 ---
 name: learn-with-me
-description: Teach a codebase visually. Use when the user says "teach me", "learn-with-me", "explain this repo's architecture", "how does this request flow work", or asks for a visual, interactive, or step-by-step lesson about a repo or system. Writes a lint-clean lesson.md into the local Astro hub, checks it, renders it on localhost, and ends the reply with the URL.
+description: Teach a codebase, or a design from the current conversation, visually. Use when the user says "teach me", "learn-with-me", "explain this repo's architecture", "explain this architecture you proposed", "I don't understand this, teach me", "how does this request flow work", or asks for a visual, interactive, or step-by-step lesson about a repo or system. Asks what to teach when the subject is not clear. Writes a lint-clean lesson.md into the local Astro hub, checks it, renders it on localhost, and ends the reply with the URL.
 ---
 
 # learn-with-me
 
 Turn one codebase topic into a `lesson.md`: a complete Markdown reference that also renders as a local visual page. The hub owns the schema, tokens, lint, and scan. This skill owns the guidance and the content. Nothing leaves the machine unless the user asks for that lesson to be uploaded or published.
 
-A request to use this skill is the user's request for this outcome: a lesson committed on `lesson/<repoKey>/<slug>` in the local hub and served on localhost. That outcome includes creating or switching to that branch and making the local commit. The hub has no remote, so the commit never leaves the machine. Do not skip the commit or ask about it. It does not authorize push, upload, or publish.
+Start with step 0 in Flow, before you resolve the hub. When step 0 has a subject, a request to use this skill is the user's request for this outcome: a lesson committed on `lesson/<repoKey>/<slug>` in the local hub and served on localhost. That outcome includes creating or switching to that branch and making the local commit. The hub has no remote, so the commit never leaves the machine. Do not skip the commit or ask about it. It does not authorize push, upload, or publish.
 
 ## Resolve the hub
 
@@ -21,10 +21,20 @@ If the hub is missing, stop and point the user to the Phase 1 bootstrap in `refe
 
 ## Flow
 
+### 0. Resolve the subject
+
+Do this step before any other action. Do not read a repo, start a subagent, check the hub, or run git until you know the subject. Use the first case that matches:
+
+1. The user gave an argument. The argument is the subject.
+2. No argument, and the recent conversation has one clear subject that the user tries to understand. An example is an architecture that you proposed and the user did not understand. That is the subject. Tell the user in one sentence what the lesson will teach, then continue. Do not ask for confirmation, because the conversation already gives the answer.
+3. No argument, and no clear subject. Stop. Ask one question with the structured question tool: what do you want to learn, and which part is not clear to you? Do no other action until the user answers. A repo in the working directory is not a subject, because it does not tell you what the user wants to learn.
+4. No argument, and the conversation has two or more possible subjects. Ask one question, and give those subjects as the options.
+
 ### 1. Scope
 
-- Fix the repo, the topic, the commit SHA, and 3–5 things the reader should leave with.
-- Detect source visibility: `gh repo view <repo> --json visibility`. When unknown, treat the source as private.
+- Fix the topic and 3–5 things the reader should leave with. When the subject is a codebase, also fix the repo and the commit SHA.
+- A conversation subject, such as a design that is not built yet, has no repo or commit SHA. Take the facts from the conversation, and treat it as a private source. Run step 2 only for the parts that exist in code. The intro must say which parts are not built yet.
+- For a codebase, detect source visibility: `gh repo view <repo> --json visibility`. When unknown, treat the source as private.
 - For a private source, propose a `repoKey` and get the user's OK before writing.
 - Read `references/content-shape.md` for the fields and defaults, and `references/safety.md` for what never goes into a lesson.
 
@@ -100,7 +110,7 @@ Confirm the lesson URL returns 200 and its HTML contains `Step 1 of`. Report the
 
 | Level | Trigger | What happens | Leaves the machine? |
 |---|---|---|---|
-| Local | Default | Steps 1–7. | No. |
+| Local | Default | Steps 0–7. | No. |
 | Upload | The user asks to upload or back up this lesson. | Push the lesson branch and open a PR in the private hub repo. Checks run; nothing deploys. | Yes, private repo and Access-locked previews only. |
 | Publish | The user asks to publish this lesson. | Upload if needed, merge by the visibility rules, deploy. | Yes, live sites. |
 

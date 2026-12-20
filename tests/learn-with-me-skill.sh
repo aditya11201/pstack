@@ -10,14 +10,14 @@ FAIL=0
 pass() { echo "PASS $1"; }
 fail() { echo "FAIL $1"; FAIL=1; }
 
-# (a) SKILL.md exists and is under 120 lines.
+# (a) SKILL.md exists and is under 130 lines.
 if [ -f "$SKILL/SKILL.md" ]; then
   pass "SKILL.md exists"
   lines=$(wc -l <"$SKILL/SKILL.md" | tr -d ' ')
-  if [ "$lines" -lt 120 ]; then
-    pass "SKILL.md under 120 lines ($lines)"
+  if [ "$lines" -lt 130 ]; then
+    pass "SKILL.md under 130 lines ($lines)"
   else
-    fail "SKILL.md under 120 lines ($lines)"
+    fail "SKILL.md under 130 lines ($lines)"
   fi
 else
   fail "SKILL.md exists"
@@ -39,6 +39,25 @@ if grep -q 'threejs-web' "$SKILL/SKILL.md"; then
 else
   fail "SKILL.md names threejs-web"
 fi
+
+# (a3) Step 0 resolves the subject before Scope and asks when no subject is clear.
+# Text guard only: this suite cannot run an agent, so it cannot test the behavior.
+s0=$(grep -n '^### 0\. Resolve the subject$' "$SKILL/SKILL.md" | cut -d: -f1)
+s1=$(grep -n '^### 1\. Scope$' "$SKILL/SKILL.md" | cut -d: -f1)
+if [ -n "$s0" ] && [ -n "$s1" ] && [ "$s0" -lt "$s1" ]; then
+  pass "step 0 Resolve the subject comes before Scope"
+else
+  fail "step 0 Resolve the subject comes before Scope"
+fi
+for phrase in 'Start with step 0 in Flow, before you resolve the hub' \
+  'A repo in the working directory is not a subject' \
+  'Ask one question with the structured question tool'; do
+  if grep -Fq "$phrase" "$SKILL/SKILL.md"; then
+    pass "SKILL.md says: $phrase"
+  else
+    fail "SKILL.md says: $phrase"
+  fi
+done
 
 # (b) Twelve references, two profile guides, eight patterns, one template.
 missing=""
