@@ -4,9 +4,18 @@ Use when work moves through ordered stages and each stage can stop the next one.
 
 ## Metaphors
 
-- An assembly line with a quality checkpoint before the packing bay.
-- A kitchen pass: a dish is checked before it leaves for the room.
-- A relay with a gate: the next runner cannot start until the gate opens.
+Draw it literally first: a commit goes from `author` to `ci`. Only when the
+checks pass does the artifact go to `registry`, then `cluster`, then
+`service`. Most lessons need no metaphor.
+
+If the lesson uses one, keep it for the whole lesson and map each object to an
+actor:
+
+- An assembly line with a quality checkpoint: the checkpoint is `ci`, the
+  finished-goods shelf is `registry`, the delivery van is `cluster`, and the
+  shop that opens the box is `service`.
+- A kitchen pass: the cook is `author`, the head chef who checks each dish is
+  `ci`, and the waiter who carries it out is `cluster`.
 
 ## Roles
 
@@ -51,6 +60,7 @@ timeline:
   - state: { node: ci, to: busy }
   - when: tests-pass
     then:
+      - bubble: { on: ci, text: "Tests passed" }
       - packet: { from: ci, to: registry, label: publish, ms: 400 }
       - state: { node: registry, to: busy }
       - packet: { from: registry, to: cluster, label: pull, ms: 200 }
@@ -58,7 +68,8 @@ timeline:
       - bubble: { on: cluster, text: Started }
     else:
       - state: { node: ci, to: error }
-      - bubble: { on: ci, text: Checks failed }
+      - shake: { on: ci }
+      - bubble: { on: ci, text: "Checks failed: nothing published" }
   - counter: { id: duration, label: Pipeline time, sum: ms }
 narration:
   - at: 1
@@ -73,6 +84,9 @@ narration:
 - **Toggle:** makes the tests fail, so the pipeline stops at the runner and
   never reaches the registry.
 - No slider: the lesson is about the gate, not the rate.
+- **Failure to cause:** the tests start passing, so the reader first sees the
+  change reach the service. Then the reader makes the tests fail and sees that
+  nothing reaches the registry.
 
 ## Suggested quiz
 

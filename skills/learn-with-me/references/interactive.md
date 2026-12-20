@@ -22,6 +22,32 @@ there.
   and `spawn` uses a known token. Lint rule 15 checks it.
 - **Reduced motion** shows one static frame per hop with its narration; no
   packet is added. The facts must still read.
+- **Narration is true on every branch.** `at: N` shows on the N-th action that
+  the run executes, on whichever branch it takes; a `when` itself does not
+  count. Put text for one branch in a `bubble` inside that branch. Give both
+  branches the same number of actions when narration follows the `when`.
+  Reason: otherwise a line written for one branch shows on the other.
+
+## Pacing
+
+- **Make it work, then break it.** The control defaults show the system
+  working. The reader moves the slider or flips the toggle to cause the
+  failure. Reason: a calm baseline makes the failure easy to see, and the
+  control the reader moved names the cause.
+- **Same scene, one change.** When two steps teach the same mechanism, copy the
+  previous step's scene and change one thing: one control default, one extra
+  branch, or one more actor. Say in the prose what changed. Reason: the reader
+  learns the controls once.
+- **Show the decision's inputs.** When a node chooses (a router, a cache, a
+  gate), show what it reads in a `bubble` or a `gauge` before the packet moves:
+  "lag 2 s", "hit", "tests failed". Reason: the reader can predict the next
+  move from the stage.
+- **Use real numbers.** Give `ms` values and slider ranges from the real
+  system, and show a `counter` when the total matters. Reason: a number the
+  reader can check makes the scene believable.
+- **Keep a run short.** A timeline teaches one idea in a few actions. Move a
+  second idea to the next step. Reason: one click runs the whole timeline, so a
+  long run is hard to follow.
 
 ## Scene fields
 
@@ -148,8 +174,9 @@ shows the frame list and no packet moves.
 1. List the pattern's roles and pick the lesson actors that fill them.
 2. Rename ids only if the lesson needs it; then rename them in the diagram,
    Details, and scene together.
-3. Delete actions the lesson does not explain. Add a narration line for every
-   state change you keep.
+3. Delete actions the lesson does not explain. For every state change you
+   keep, add a narration line that is true on every branch, or a `bubble`
+   inside its branch.
 4. Check that the toggle or slider changes something the reader can see, and
    that the prose names that change.
 5. Run lint. Rules 10, 11, 15, 16, and 17 cover scenes, stage placement, and the
@@ -158,6 +185,8 @@ shows the frame list and no packet moves.
 ## Check
 
 - Each scene has a control, and the prose names what it changes.
+- The control defaults show the system working; the reader causes the failure.
+- Every narration line is true on every branch.
 - Every reference is in this step's diagram.
 - Reduced motion leaves the same facts readable.
 - The Diagram tab shows the mermaid view with no animation.

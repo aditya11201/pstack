@@ -5,10 +5,19 @@ should see the switch and what it costs.
 
 ## Metaphors
 
-- A spare tyre: it only matters when the road takes the first wheel.
-- A backup singer who knows every line but may be a beat behind.
-- Two keys to one door; the second key still opens it, but the room may be
-  missing the last thing carried in.
+Draw it literally first: `lb` sends writes to `primary`, `primary` copies them
+to `replica`, and `probe` tells `lb` which database answers. Most lessons need
+no metaphor.
+
+If the lesson uses one, keep it for the whole lesson and map each object to an
+actor:
+
+- A backup singer who knows every line but may be a beat behind: the lead is
+  `primary`, the backup is `replica`, the stage manager who watches is `probe`,
+  and the sound desk that switches microphones is `lb`.
+- Two keys to one door: the first key is `primary`, the spare key is
+  `replica`. The spare still opens the door, but the room may miss the last
+  thing carried in (the writes not yet copied).
 
 ## Roles
 
@@ -48,21 +57,25 @@ timeline:
   - when: primary-down
     then:
       - state: { node: primary, to: error }
-      - state: { node: probe, to: error }
+      - shake: { on: primary }
+      - bubble: { on: probe, text: "Primary: no answer" }
       - packet: { from: probe, to: lb, label: unhealthy }
       - packet: { from: lb, to: replica, label: failover write }
       - state: { node: replica, to: busy }
+      - bubble: { on: lb, text: "Writes now go to the replica" }
     else:
+      - bubble: { on: probe, text: "Primary: healthy" }
       - packet: { from: lb, to: primary, label: write }
       - state: { node: primary, to: busy }
       - packet: { from: primary, to: replica, label: replicate }
   - packet: { from: lb, to: client, label: response }
 narration:
   - at: 1
-    text: The router sends writes to the primary while the probe reports healthy.
-  - at: 4
-    text: The probe fails, the router switches, and writes land on the replica.
+    text: The router gets a write and must pick a database that answers.
 ```
+
+Only `primary` turns `error`, because only the primary failed. The probe's
+bubble shows what the router reads before it chooses.
 
 ## What the reader controls
 
@@ -70,6 +83,9 @@ narration:
 - **Toggle:** takes the primary down, so the probe fails and the router switches
   to the replica.
 - No slider: the lesson is about a binary failure, not a rate.
+- **Failure to cause:** the toggle starts off, so the reader first sees a
+  normal write and its copy to the replica. Then the reader takes the primary
+  down.
 
 ## Suggested quiz
 

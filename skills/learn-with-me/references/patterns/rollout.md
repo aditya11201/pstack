@@ -5,9 +5,17 @@ rollback path.
 
 ## Metaphors
 
-- Two lanes on a bridge and a sign that moves cars from one lane to the other.
-- A new recipe served at a few tables before the whole room.
-- A dimmer switch that moves light from one lamp to another.
+Draw it literally first: `router` sends each request to `old` or `new`, and
+the slider is the share that goes to `new`. Most lessons need no metaphor.
+
+If the lesson uses one, keep it for the whole lesson and map each object to an
+actor:
+
+- Two lanes on a bridge: the sign that moves cars is `router`, the old lane is
+  `old`, the new lane is `new`, and the cars are requests.
+- A new recipe served at a few tables first: the head waiter who decides which
+  table gets it is `router`, the usual dish is `old`, and the new dish is
+  `new`.
 
 ## Roles
 
@@ -50,12 +58,19 @@ stage:
 controls:
   - trigger: Send traffic
   - slider: { id: share, label: New version share, min: 0, max: 100, default: 10 }
+  - toggle: { id: new-fails, label: New version returns errors, default: false }
 timeline:
   - spawn: { token: request, from: client, to: router, every: 8 }
   - when: { share: ">0" }
     then:
-      - state: { node: new, to: busy }
       - gauge: { node: new, value: share }
+      - when: new-fails
+        then:
+          - state: { node: new, to: error }
+          - shake: { on: new }
+          - bubble: { on: new, text: "Errors on the new share" }
+        else:
+          - state: { node: new, to: busy }
     else:
       - state: { node: new, to: idle }
   - when: { share: "<100" }
@@ -78,7 +93,10 @@ narration:
 - **Trigger:** starts the traffic stream.
 - **Slider:** sets the share of new-version traffic. The new version's gauge
   follows it, and a version turns `idle` when its share reaches zero.
-- No toggle: the slider is the split.
+- **Toggle:** makes the new version return errors. Only requests in the new
+  share fail, so a small share limits the damage.
+- **Failure to cause:** the new version starts healthy at a 10% share. The
+  reader turns on the errors, then moves the share back to 0 to roll back.
 
 ## Suggested quiz
 

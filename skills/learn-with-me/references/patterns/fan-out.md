@@ -5,9 +5,17 @@ its own.
 
 ## Metaphors
 
-- One announcement on a noticeboard, read by each team when it is free.
-- A radio broadcast: every radio receives the same signal on its own schedule.
-- A photocopier that makes one copy for each desk.
+Draw it literally first: `producer` publishes one event to `topic`, and
+`topic` delivers one copy to `orders` and one to `notify`, each on its own
+schedule. Most lessons need no metaphor.
+
+If the lesson uses one, keep it for the whole lesson and map each object to an
+actor:
+
+- One notice on a noticeboard: the writer is `producer`, the board is `topic`,
+  and each team that reads it when free is `orders` or `notify`.
+- A photocopier that makes one copy for each desk: the original comes from
+  `producer`, the copier is `topic`, and the desks are `orders` and `notify`.
 
 ## Roles
 
@@ -49,7 +57,7 @@ timeline:
   - when: notify-slow
     then:
       - state: { node: notify, to: queued }
-      - bubble: { on: notify, text: Backlog grows }
+      - bubble: { on: notify, text: "Backlog grows; orders still done" }
     else:
       - packet: { from: topic, to: notify, label: deliver }
       - packet: { from: notify, to: sender, label: send }
@@ -58,8 +66,11 @@ narration:
   - at: 1
     text: The producer publishes once; the channel delivers a copy to each consumer.
   - at: 4
-    text: A slow consumer builds its own backlog without stopping the other.
+    text: The orders consumer finishes its write on its own schedule.
 ```
+
+Both branches have two actions, so the line after the `when` stays aligned. The
+slow-consumer text is a `bubble` inside its branch.
 
 ## What the reader controls
 
@@ -67,6 +78,9 @@ narration:
 - **Toggle:** makes the notification consumer slow, so it turns `queued` while
   the orders consumer keeps working.
 - No slider: the lesson is about independence, not volume.
+- **Failure to cause:** the toggle starts off, so the reader first sees both
+  copies delivered. Then the reader slows one consumer and sees that the other
+  still finishes.
 
 ## Suggested quiz
 

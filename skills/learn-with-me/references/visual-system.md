@@ -45,8 +45,11 @@ A different theme may change all of them except the interaction rules below.
 
 These are chosen per topic, not by the theme:
 
-- the shapes and the visual metaphor: a queue as people at a counter, a
-  pipeline as a conveyor, a cache as a shelf beside a desk;
+- the picture. Draw the system literally first: a request is a token, a queue
+  is a buffer with a depth, a service is a box that turns busy. Use a visual
+  metaphor (a queue as a line at a counter) only when each of its objects is
+  one actor on the stage. Reason: a literal picture never has to be "broken"
+  later, and a metaphor the stage does not draw stays a flat sentence;
 - which actors and nodes carry the story;
 - the scene and its controls;
 - the automatic stage, `stage.place`, or a rare `stage.mjs`.
@@ -58,7 +61,16 @@ These are chosen per topic, not by the theme:
 - The reader controls the scene: a trigger, a toggle, or a slider. No
   autoplay-only scene.
 - A scene state means what it says. `busy`, `error`, and `queued` are not
-  decoration.
+  decoration. `busy` means "working", not "succeeded". Show a success with a
+  `bubble` that says so, because no success state exists yet.
+- One meaning, one look, in the whole lesson. Use `error` only for a failure,
+  and use the same token kind for the same kind of traffic in every step.
+  Reason: the reader learns the key once and reads every later scene at a
+  glance.
+- Motion goes from the cause to the effect, one event at a time. Reason: the
+  eye follows motion, so motion with no cause pulls attention away.
+- Make a failure easy to see: set `error` and add a `shake` or a `bubble` that
+  names the failure. Reason: a reader who skims must still notice it.
 - Narrate the event, not the pixels: "The gateway checks the cache first", not
   "the green dot moves right".
 - Reduced motion leaves the same facts readable in the frames and narration.
@@ -104,6 +116,7 @@ for its own sake.
 
 - Open the rendered step beside the Markdown. Every visual state maps to a
   sentence.
+- Each metaphor object in the prose is one actor on the stage.
 - With reduced motion, the same facts are readable from the frames and
   narration.
 - Switch `theme` from `paper` to `ink` in the config. The page colours and the
